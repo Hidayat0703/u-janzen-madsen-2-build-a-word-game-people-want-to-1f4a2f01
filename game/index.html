@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#102f3d">
+  <title>WORDTIDE — catch words on a shifting letter sea</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23102f3d'/%3E%3Ctext x='32' y='46' text-anchor='middle' font-size='44' fill='%23f2c976'%3EW%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="src/config.js"></script>
+  <script defer src="src/words.js"></script>
+  <script defer src="src/random.js"></script>
+  <script defer src="src/board.js"></script>
+  <script defer src="src/tide.js"></script>
+  <script defer src="src/voyage.js"></script>
+  <script defer src="src/sound.js"></script>
+  <script defer src="src/render.js"></script>
+  <script defer src="src/ui.js"></script>
+  <script defer src="src/input.js"></script>
+  <script defer src="src/shots.js"></script>
+  <script defer src="src/main.js"></script>
+</head>
+<body>
+  <canvas id="waves" aria-hidden="true"></canvas>
+  <main class="app">
+    <header class="masthead">
+      <div class="brand"><div class="seal" aria-hidden="true">W<span>≈</span></div><div><div class="eyebrow">A LITTLE VOYAGE OF LETTERS</div><h1>WORD<span>TIDE</span></h1><p>Catch words on a shifting letter sea.</p></div></div>
+      <div class="header-stat"><span>VOYAGE SCORE</span><strong id="score">0000</strong></div>
+      <div class="combo-stat"><span>LONG-WORD COMBO</span><strong id="combo">×1.00</strong><div id="combo-bars" class="combo-bars"></div></div>
+      <button id="sound" class="round-button" aria-label="Enable sound" title="Toggle local synthesized sound">♪<small>OFF</small></button>
+    </header>
+    <nav class="route" id="route" aria-label="Five shores"></nav>
+    <section class="game-layout">
+      <aside class="left-rail">
+        <section class="card guide" id="guide">
+          <div class="eyebrow">THE CAPTAIN’S FIELD GUIDE</div>
+          <h2>How to play</h2>
+          <ol>
+            <li><b>Find a word.</b> Click touching letters, diagonals too. Use each tile once; 3+ letters.</li>
+            <li><b>Bring it aboard.</b> Press <kbd>Enter</kbd> or Catch word. No repeat words.</li>
+            <li><b>Read the tide.</b> Every <b>3 words</b>, rows slide one step. New letters wash in.</li>
+          </ol>
+          <div class="rule-mark"><span class="anchor-icon">⚓</span><p><b>Anchors stay.</b><br>Build around fixed letters.</p></div>
+          <div class="rule-mark"><span class="current-icon">≈</span><p><b>Currents double.</b><br>Touch one for ×2 word points.</p></div>
+          <div class="guide-foot">Chain 5+ letter words for combos.<br>Reach each shore’s score + challenge.<br>5 shores · 30 words · 3 hints</div>
+          <button id="start" class="primary">Set sail <span>↗</span></button>
+          <button id="close-guide" class="secondary" hidden>Back to the sea</button>
+        </section>
+        <section class="card shore-card" id="shore-card" hidden>
+          <div class="eyebrow">YOUR NEXT LANDFALL</div>
+          <div class="lighthouse" aria-hidden="true"><i></i><span>✦</span></div>
+          <h2 id="shore-name"></h2><p id="shore-story"></p>
+          <div class="mission"><span>SCORE TARGET</span><strong id="mission-score"></strong><div class="progress"><i id="mission-fill"></i></div></div>
+          <div class="challenge"><span>LENGTH CHALLENGE</span><strong id="challenge"></strong><p id="challenge-progress"></p></div>
+          <button id="help" class="secondary">How to play <span>?</span></button>
+        </section>
+        <section class="card rarity"><div class="eyebrow">EVERY LETTER HAS ITS PRICE</div><div class="rarity-row"><b>A E I O U</b><span>1 pt</span></div><div class="rarity-row"><b>J X</b><span>8 pts</span></div><div class="rarity-row"><b>Q Z</b><span>10 pts</span></div><p>+3 per letter beyond two.<br>Long words catch bigger waves.</p></section>
+      </aside>
+      <section class="sea-column" aria-label="Letter sea and word controls">
+        <div class="sea-heading"><div><span id="shore-label">SHORE 01 / 05</span><strong id="sea-title">Saltglass Bay</strong></div><div class="compact-goal"><strong id="compact-target">0 / 80 pts</strong><span id="budget">30 words left</span></div></div>
+        <div class="tide-panel" id="tide-panel"><div class="tide-arrow" id="tide-arrow">→</div><div><b id="tide-title">NEXT TIDE: EAST</b><span id="tide-detail">Rows slide after 3 more words</span></div><div class="tide-dots" id="tide-dots"></div></div>
+        <div class="sea-frame"><div class="chart-corner nw">N</div><div class="chart-corner se">S</div><div id="board" class="board" role="group" aria-label="7 by 7 letter sea"></div><div class="surge-caption" id="surge-caption" hidden></div></div>
+        <div class="word-tray"><div><span id="selection-caption">YOUR CATCH</span><strong id="selection">Pick a first letter</strong></div><strong id="preview">—</strong></div>
+        <div class="actions"><button id="clear" class="secondary" aria-label="Clear selected word">Clear <kbd>Esc</kbd></button><button id="submit" class="primary">Catch word <kbd>↵</kbd></button></div>
+        <div id="feedback" class="feedback" aria-live="polite">A quiet sea. A thousand possibilities.</div>
+      </section>
+      <aside class="right-rail">
+        <section class="card lexicon"><div class="lexicon-head"><div><div class="eyebrow">BROUGHT ABOARD</div><h2>Your lexicon</h2></div><span id="word-count">00</span></div><div class="lexicon-columns"><span>WORD / SHORE</span><span>POINTS</span></div><div id="lexicon-list" class="lexicon-list"><p class="empty-log">Every voyage begins<br>with a single word.<span>≈</span></p></div><div class="log-summary"><span>BEST CATCH</span><strong id="best-word">Still out at sea</strong></div></section>
+        <section class="card hint-card"><div><div class="eyebrow">A LITTLE HELP FROM THE STARS</div><h3>Follow a constellation</h3><p>Reveal a real word on this sea.</p></div><button id="hint" class="secondary">✦ Hint <span id="hints">3 / 3</span></button><p id="hint-note" class="hint-note">No timer. Take the scenic route.</p></section>
+        <div class="rail-footer"><span>SEED <b id="seed-label">1407</b></span><span>NO CLOCK. JUST CURRENTS.</span></div>
+      </aside>
+    </section>
+    <footer class="bottom-strip"><span>CLICK TO LINK · ENTER TO CATCH · BACKSPACE TO UNDO · H FOR HINT</span><span>AN ORIGINAL WORD VOYAGE <b>≈</b></span></footer>
+  </main>
+  <div id="shore-overlay" class="overlay" hidden><section class="arrival"><div class="eyebrow">A NEW MARK ON YOUR CHART</div><div class="arrival-symbol">⚑</div><h2 id="arrival-title"></h2><p id="arrival-copy"></p><button id="continue" class="primary">Sail onward <span>→</span></button></section></div>
+  <div id="end-overlay" class="overlay" hidden><section class="end-card"><div class="eyebrow">YOUR VOYAGE, WRITTEN IN WORDS</div><h2 id="end-title">Back to the harbour.</h2><p id="rank"></p><div class="end-score"><span>FINAL SCORE</span><strong id="final-score"></strong></div><div class="end-stats" id="end-stats"></div><div class="score-breakdown" id="breakdown"></div><div class="end-best"><span>THE WORD WORTH KEEPING</span><strong id="end-best"></strong></div><p id="end-message"></p><button id="restart" class="primary">Another voyage <span>↻</span></button></section></div>
+</body>
+</html>
